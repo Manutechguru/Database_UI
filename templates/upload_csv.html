@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Candidates CSV/Excel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <div class="container mt-5">
+
+        <!-- ✅ Success Message -->
+        {% if msg %}
+            <div id="successMessage" class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                ✅ {{ msg }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endif %}
+
+        <!-- Page Title -->
+        <h2 class="mb-4 text-center">📤 Upload Candidates CSV / Excel File</h2>
+
+        <!-- Upload Form -->
+        <form method="post" action="/upload_csv" enctype="multipart/form-data" class="bg-white p-4 rounded shadow-sm border">
+            <div class="mb-3">
+                <label for="file" class="form-label fw-bold">Select .csv or .xlsx File:</label>
+                <input type="file" class="form-control" id="file" name="file" accept=".csv, .xlsx" required>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <button type="submit" class="btn btn-primary">Upload & Save to Database</button>
+                <a href="/filter" class="btn btn-outline-secondary">← Back to Filter/Search</a>
+            </div>
+        </form>
+
+        <!-- Info Message -->
+        <div class="alert alert-info mt-4" role="alert">
+            <strong>🛈 Important:</strong> Please ensure your file contains the following column headers:
+            <code>Name, Contact, Email, Location, Skillset, Experience, IT Exp, Education, Company, Resume, Comment, Client, Notice Period</code>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ✅ Auto-dismiss Success Alert -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const alert = document.getElementById('successMessage');
+            if(alert){
+                setTimeout(() => {
+                    const alertInstance = bootstrap.Alert.getOrCreateInstance(alert);
+                    alertInstance.close();
+                }, 3000);
+            }
+        });
+    </script>
+
+</body>
+</html>

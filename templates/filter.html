@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Candidate Search - Orca NexGen</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #003049;
+            padding: 15px 30px;
+            color: white;
+        }
+
+        .navbar h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .logout-btn {
+            background-color: #e63946;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #d62828;
+        }
+
+        .upload-btn {
+            background-color: #06d6a0;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .upload-btn:hover {
+            background-color: #06a3e1ff;
+        }
+
+        .search-container {
+            background-color: white;
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .search-form input[type="text"] {
+            width: 220px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .search-form input[type="text"]:focus {
+            border-color: #0077b6;
+            outline: none;
+            box-shadow: 0 0 5px rgba(0,119,182,0.2);
+        }
+
+        .search-form button {
+            background-color: #0077b6;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .search-form button:hover {
+            background-color: #023e8a;
+        }
+
+        .reset-btn {
+            background-color: #6c757d;
+        }
+
+        .reset-btn:hover {
+            background-color: #495057;
+        }
+
+        .loading {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #555;
+            display: none;
+            text-align: center;
+        }
+
+        .table-header {
+            max-width: 95%;
+            margin: 20px auto 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-count {
+            font-size: 16px;
+            color: #2a2a2a;
+        }
+
+        .excel-form button {
+            background-color: #38b000;
+            color: white;
+            padding: 8px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .excel-form button:hover {
+            background-color: #2b9348;
+        }
+
+        table {
+            width: 95%;
+            margin: 10px auto 30px auto;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.07);
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 14px 10px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #0077b6;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f1f3f5;
+        }
+
+        a {
+            color: #0077b6;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #d90429;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .search-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-form input,
+            .search-form button {
+                width: 100%;
+            }
+
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            th, td {
+                font-size: 12px;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h1>Orca NexGen</h1>
+        <div style="display: flex; gap: 10px;">
+            <!-- ✅ Upload CSV button -->
+            <form action="/upload_csv" method="get">
+                <button type="submit" class="upload-btn">📤 Upload CSV</button>
+            </form>
+
+            <!-- Logout button -->
+            <form action="/logout" method="get">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <form method="post" onsubmit="return handleSubmit(this)" class="search-form" id="searchForm">
+            <input type="text" name="skill" placeholder="Enter Skill" value="{{ skill }}" required>
+            <input type="text" name="location" placeholder="Enter Location (optional)" value="{{ location }}">
+            <input type="text" name="experience" placeholder="Enter Experience (optional)" value="{{ experience }}" oninput="validateExperience(this)">
+            <button type="submit">Search</button>
+            <button type="button" class="reset-btn" onclick="resetForm()">Reset</button>
+        </form>
+        <div class="loading" id="loading">Searching, please wait...</div>
+    </div>
+
+    {% if results %}
+        <div class="table-header">
+            <p class="result-count">
+                Showing <strong>{{ results | length }}</strong> result{{ 's' if results|length > 1 }} found
+            </p>
+            <form action="/download_excel" method="post" class="excel-form">
+                <input type="hidden" name="skill" value="{{ skill }}">
+                <input type="hidden" name="location" value="{{ location }}">
+                <input type="hidden" name="experience" value="{{ experience }}">
+                <button type="submit">Export to Excel</button>
+            </form>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Contact</th>
+                    <th>Email</th>
+                    <th>Location</th>
+                    <th>Skillset</th>
+                    <th>Relevant Experience</th>
+                    <th>Overall Experience</th>
+                    <th>Education</th>
+                    <th>Company</th>
+                    <th>Resume</th>
+                    <th>Comment</th>
+                    <th>Clients</th>
+                    <th>Notice period</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in results %}
+                <tr>
+                    <td>{{ row.candidate_name }}</td>
+                    <td>{{ row.contact }}</td>
+                    <td>{{ row.email }}</td>
+                    <td>{{ row.location }}</td>
+                    <td>{{ row.skillset }}</td>
+                    <td>{{ row.relevant_experience }}</td>
+                    <td>{{ row.it_experience }}</td>
+                    <td>{{ row.education }}</td>
+                    <td>{{ row.company }}</td>
+                    <td>
+                        {% if row.resumelinks %}
+                            <a href="{{ row.resumelinks }}" target="_blank">View</a>
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>{{ row.comment }}</td>
+                    <td>{{ row.clients }}</td>
+                    <td>{{ row.notice_period }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% elif search_attempted %}
+        <p class="no-results">
+            No results found 
+            {% if skill %}for <strong>{{ skill }}</strong>{% endif %}
+            {% if location %} in <strong>{{ location }}</strong>{% endif %}
+            {% if experience %} with experience <strong>{{ experience }}</strong>{% endif %}
+        </p>
+    {% endif %}
+
+    <script>
+        function handleSubmit(form) {
+            const loadingText = document.getElementById('loading');
+            loadingText.style.display = 'block';
+            return true;
+        }
+
+        function validateExperience(input) {
+            const val = input.value.trim();
+            if (val && isNaN(val)) {
+                input.style.borderColor = 'red';
+            } else {
+                input.style.borderColor = '#ccc';
+            }
+        }
+
+        function resetForm() {
+            const form = document.getElementById("searchForm");
+            form.reset();
+            window.location.href = window.location.pathname;
+        }
+    </script>
+
+</body>
+</html>
